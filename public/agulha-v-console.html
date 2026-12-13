@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agulha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#3a2a20;--shell:#f2a94c;--shell-hi:#ffcd7f;--shell-lo:#d9862f;--paper:#fbf3dc;--paper-2:#fff9ea;--gold:#e3b763;
+  --red:#b33a2e;--blue:#3d5a80;--pix:'Press Start 2P',ui-monospace,monospace;--vt:'VT323',ui-monospace,monospace;
+  --w:min(calc(100vw - 32px),calc((100dvh - 24px) / .95));
+}
+@media (min-width:1000px){:root{--w:min(calc(100vw - 370px),calc((100dvh - 24px) / .95))}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100dvh}
+body{background:#14110e radial-gradient(circle at 50% 30%,#2a221b 0,#14110e 70%);color:#f6e7c4;font:15px/1.45 system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.app{display:flex;gap:20px;align-items:center;justify-content:center;min-height:100dvh;padding:12px}
+@media (max-width:999px){.app{flex-direction:column}}
+
+/* ---------- aparelho ---------- */
+.device{width:var(--w);container-type:inline-size;flex:0 0 auto;user-select:none}
+.upper{position:relative;background:var(--shell);border:.5cqw solid var(--ink);border-radius:5cqw 5cqw 2.5cqw 2.5cqw;padding:4.5cqw 5cqw;box-shadow:inset 0 .8cqw var(--shell-hi),inset 0 -1cqw var(--shell-lo),0 2cqw 4cqw #0008}
+.screw{position:absolute;width:3.4cqw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe09a,#e9a043 55%,#b8702a);border:.35cqw solid var(--ink)}
+.screw.tl{left:.8cqw;top:.8cqw}.screw.tr{right:.8cqw;top:.8cqw}.screw.bl{left:.8cqw;bottom:.8cqw}.screw.br{right:.8cqw;bottom:.8cqw}
+.bezel{background:#2a2420;border-radius:3cqw;padding:1.8cqw;box-shadow:inset 0 0 0 .5cqw #1a1512}
+.hinge{position:relative;height:4cqw;margin:0 1.5cqw;background:linear-gradient(#f0a447,#c9782c);border:.5cqw solid var(--ink);border-top:0;border-radius:0 0 1.6cqw 1.6cqw}
+.hinge::before,.hinge::after{content:'';position:absolute;top:-.5cqw;bottom:-.5cqw;width:17%;background:linear-gradient(#ffc574,#e08c35);border:.5cqw solid var(--ink);border-radius:1.4cqw}
+.hinge::before{left:3%}.hinge::after{right:3%}
+.pad{position:relative;width:74%;margin:0 auto;aspect-ratio:2.7;container-type:inline-size}
+.lower{position:relative;margin-top:.6cqw;background:var(--shell);border:.5cqw solid var(--ink);border-radius:2.5cqw 2.5cqw 6cqw 6cqw;box-shadow:inset 0 .8cqw var(--shell-hi),inset 0 -1.2cqw var(--shell-lo),0 2cqw 4cqw #0008}
+.lbl{position:absolute;font:1.45cqw var(--pix);color:#b9692a;text-shadow:0 .2cqw #ffd08a;white-space:nowrap;transform:translateX(-50%)}
+.ring{position:absolute;left:10.5cqw;top:9cqw;width:19cqw;height:19cqw;border:.45cqw solid var(--ink);border-radius:28%;transform:rotate(45deg);box-shadow:inset 0 .5cqw #ffcd7f}
+.dpad{position:absolute;left:11cqw;top:9.5cqw;width:18cqw;height:18cqw}
+.dpad::before,.dpad::after{content:'';position:absolute;background:#716b67;border:.45cqw solid var(--ink);border-radius:1cqw;box-shadow:0 .9cqw 0 #4c4643}
+.dpad::before{left:5.8cqw;top:0;width:6.4cqw;height:18cqw}
+.dpad::after{top:5.8cqw;left:0;height:6.4cqw;width:18cqw}
+.dpad .c{position:absolute;left:6.25cqw;top:6.25cqw;width:5.5cqw;height:5.5cqw;background:#716b67;z-index:1}
+.dpad .c::after{content:'';position:absolute;inset:.8cqw;border-radius:50%;border:.35cqw solid #5a5451}
+.dpad button{position:absolute;z-index:2;width:6.4cqw;height:6.4cqw;padding:0;border:0;background:none;color:#4e4845;font-size:2.3cqw;line-height:1}
+.dpad .u{left:5.8cqw;top:0}.dpad .d{left:5.8cqw;bottom:0}.dpad .l{left:0;top:5.8cqw}.dpad .r{right:0;top:5.8cqw}
+.dpad button.down,.dpad button:active{color:#ffe7a3;transform:translateY(.3cqw)}
+.pill{position:absolute;left:63cqw;top:11.75cqw;width:30cqw;height:13.5cqw;border:.45cqw solid var(--ink);border-radius:7cqw;transform:rotate(-30deg);box-shadow:inset 0 .5cqw #ffcd7f}
+.ab{position:absolute;width:10cqw;height:10cqw;border-radius:50%;background:#6c6663;border:.45cqw solid var(--ink);box-shadow:0 1cqw 0 #4c4643,inset 0 .6cqw #8a8480;font:3.4cqw var(--pix);color:#4e4845;padding:0;transition:transform .06s,box-shadow .06s}
+.ab.a{left:79.9cqw;top:9.5cqw}.ab.b{left:66.1cqw;top:17.5cqw}
+.ab.down,.ab:active,.round.down,.round:active{transform:translateY(.7cqw);box-shadow:0 .3cqw 0 #4c4643}
+.round{position:absolute;width:5cqw;height:5cqw;border-radius:50%;padding:0;background:#6c6663;border:.45cqw solid var(--ink);box-shadow:0 .8cqw 0 #4c4643,0 0 0 1.4cqw var(--shell),0 0 0 1.85cqw var(--ink);transition:transform .06s}
+.round.sel{left:34.5cqw;top:22.5cqw}.round.snd{left:43.5cqw;top:22.5cqw}.round.start{left:52.5cqw;top:22.5cqw}
+.grill{position:absolute;left:38cqw;top:5.5cqw;display:grid;grid-template-columns:repeat(4,2.2cqw);gap:2.4cqw}
+.grill i{width:2.2cqw;height:2.2cqw;border-radius:50%;background:#c9782c;border:.35cqw solid var(--ink);box-shadow:inset 0 .5cqw #8a4f1c}
+.led{position:absolute;right:-.5cqw;top:40%;width:1.6cqw;height:2.6cqw;background:#c6e85a;border:.3cqw solid var(--ink);box-shadow:0 0 1.4cqw #c6e85a}
+.led.off{background:#7a6a3a;box-shadow:none}
+.device button:focus-visible{outline:.5cqw solid #fff3c4;outline-offset:.4cqw}
+
+/* ---------- tela ---------- */
+.screen{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:1.6cqw;container-type:size;--u:1.333cqh;background:#5f7444;font-size:2.4cqw;color:#2c2118}
+.room{position:absolute;inset:0;width:100%;height:100%;display:block;transition:filter .35s}
+.screen.dim .room{filter:brightness(.62) saturate(.8)}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(0deg,#0000 0 2px,#00000010 2px 3px),radial-gradient(ellipse at center,#0000 62%,#0005)}
+.hud{position:absolute;top:1.6%;left:3%;right:3%;display:flex;justify-content:space-between;z-index:5;pointer-events:none}
+.hud span{font:calc(1.55 * var(--u))/1 var(--pix);background:#2a1f1ad9;color:#ffe3a3;padding:calc(.9 * var(--u)) calc(1.2 * var(--u));border-radius:calc(.6 * var(--u));border:calc(.25 * var(--u)) solid #000a}
+.hero{position:absolute;width:calc(7.6 * var(--u));z-index:2;filter:drop-shadow(0 calc(.7 * var(--u)) 0 #0003);animation:idle 1.2s steps(2) infinite}
+.hero svg,.face svg{display:block;width:100%}
+@keyframes idle{50%{transform:translateY(calc(-.35 * var(--u)))}}
+#layer{position:absolute;inset:0;z-index:3}
+.ov{position:absolute;inset:0}
+
+/* janela de conteúdo */
+.win{--f:1;position:absolute;top:8.5%;left:3%;right:3%;bottom:27.5%;display:flex;flex-direction:column;gap:.45em;overflow:hidden;background:var(--paper);border:calc(.5 * var(--u)) solid var(--ink);border-radius:calc(1.2 * var(--u));box-shadow:inset 0 0 0 calc(.5 * var(--u)) var(--paper),inset 0 0 0 calc(.8 * var(--u)) var(--gold),0 calc(1 * var(--u)) 0 #0005;padding:calc(2 * var(--u)) calc(2.8 * var(--u));font:calc(calc(4.5 * var(--u)) * var(--f))/1.05 var(--vt);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.97);opacity:0}}
+.win h2{font:.6em/1.3 var(--pix);margin:0;color:#7a2f22}
+.win p{margin:0}
+.win table{border-collapse:collapse;width:100%;font-size:.95em}
+.win th{font:.44em/1.2 var(--pix);text-align:left;color:#7a5a3a;padding:.5em .6em;border-bottom:calc(.25 * var(--u)) solid var(--ink)}
+.win td{padding:.08em .4em;border-bottom:calc(.15 * var(--u)) dashed #d9c28f;white-space:nowrap}
+.k{color:var(--red)}.st{color:#2f5d8a}
+.hl{background:#ffe08a;padding:0 .2em;border-radius:.2em}
+.code{display:block;background:#2c2118;color:#ffd486;border-radius:calc(.8 * var(--u));padding:.2em .6em;font:1.15em/1.15 var(--vt);letter-spacing:.04em;overflow-wrap:anywhere}
+.code.ok{color:#bfe8a0}
+.gm{display:grid;grid-template-columns:auto 1fr;gap:.7em;flex:1;min-height:0}
+.qr{display:flex;flex-direction:column;align-items:center;gap:.15em;background:var(--paper-2);border:calc(.35 * var(--u)) solid var(--ink);border-radius:calc(1 * var(--u));padding:.3em;box-shadow:0 calc(.6 * var(--u)) 0 var(--gold)}
+.qr #qr{width:6.4em;height:6.4em}.qr svg{width:100%;height:100%;display:block}
+.qr small{font:.62em/1.1 var(--vt);color:#7a5a3a;text-align:center}
+.qr.off{width:7em;justify-content:center;text-align:center;background:repeating-linear-gradient(45deg,#fff9ea 0 .4em,#f3e6c4 .4em .8em)}
+.qr.off b{font:.42em/1.5 var(--pix);color:#7a2f22}
+.qr.off a{font:.4em/1.4 var(--pix);color:#fff;background:#8a3328;border:calc(.3 * var(--u)) solid var(--ink);border-radius:.4em;padding:.4em .5em;text-decoration:none;margin-top:.3em}
+.gs{display:flex;flex-direction:column;gap:.3em;min-width:0}
+.gs .code{font-size:1.5em}
+.gr{list-style:none;margin:0;padding:0;font-size:.85em}.gr li{display:flex;gap:.4em;border-bottom:calc(.15 * var(--u)) dashed #d9c28f}.gr li span{margin-left:auto;color:#2f5d8a}.gr li.none{color:#7a5a3a}
+.tag{font:.36em var(--pix);color:#7a5a3a}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em;flex:1;min-height:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6em}
+.card{border:calc(.35 * var(--u)) solid var(--ink);border-radius:calc(1 * var(--u));background:var(--paper-2);padding:.5em .6em;box-shadow:0 calc(.6 * var(--u)) 0 var(--gold)}
+.card b{font:.42em/1.4 var(--pix);display:block;margin-bottom:.5em;color:#7a2f22}
+.card .ic{font:1.25em var(--pix);color:var(--red);display:block;margin:.1em 0 .35em}
+.f{font-size:1.12em;color:#2f5d8a}
+.tiles{display:flex;flex-wrap:wrap;gap:.12em}
+.tiles i{font:normal .95em/1 var(--vt);min-width:1.05em;text-align:center;padding:.12em 0;background:var(--paper-2);border:calc(.2 * var(--u)) solid var(--ink);border-radius:.25em}
+.tiles i.key{background:#ffd9c9;color:var(--red)}
+.tiles.big i{font-size:1.5em;min-width:1.2em}
+[data-s]{transition:opacity .35s,transform .35s,background .35s}
+[data-s]:not(.on){opacity:0;transform:translateY(calc(.6 * var(--u)))}
+.win.measuring,.win.measuring *{animation:none!important;transition:none!important}
+.win.measuring [data-s]{transform:none}
+tr.now{background:#ffe9a8}
+.card.now{box-shadow:0 calc(.6 * var(--u)) 0 var(--red)}
+[data-only]:not(.on){display:none}
+
+/* cenas */
+.chip{position:absolute;left:50%;top:27%;transform:translateX(-50%);font:calc(1.6 * var(--u))/1 var(--pix);white-space:nowrap;background:#2a1f1ae6;color:#ffe3a3;padding:calc(1.1 * var(--u)) calc(1.6 * var(--u));border-radius:calc(.6 * var(--u));border:calc(.3 * var(--u)) solid #000}
+.press{position:absolute;left:50%;top:61%;transform:translateX(-50%);font:calc(2.4 * var(--u))/1 var(--pix);color:#fff3d1;text-shadow:calc(.3 * var(--u)) calc(.3 * var(--u)) 0 var(--ink),calc(-.15 * var(--u)) calc(-.15 * var(--u)) 0 var(--ink),calc(.15 * var(--u)) calc(-.15 * var(--u)) 0 var(--ink),calc(-.15 * var(--u)) calc(.15 * var(--u)) 0 var(--ink);white-space:nowrap;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+.desk3{position:absolute;left:35%;right:29%;top:35%;height:9%;background:#c8873f;border:calc(.45 * var(--u)) solid var(--ink);border-radius:calc(.8 * var(--u));box-shadow:inset 0 calc(.6 * var(--u)) #dba05a,0 calc(1.6 * var(--u)) 0 #8a5528,0 calc(2.6 * var(--u)) 0 #0003}
+.chests{position:absolute;left:35.7%;right:29.8%;top:25.5%;display:flex;justify-content:space-around}
+.chest{width:calc(11 * var(--u));position:relative}
+.chest .lid{height:calc(4 * var(--u));background:#a3633a;border:calc(.4 * var(--u)) solid var(--ink);border-radius:calc(1.6 * var(--u)) calc(1.6 * var(--u)) calc(.3 * var(--u)) calc(.3 * var(--u));margin-bottom:calc(-.4 * var(--u));position:relative;z-index:1;transform-origin:0 100%;transition:transform .45s cubic-bezier(.3,1.6,.5,1);box-shadow:inset 0 calc(.5 * var(--u)) #c07a48}
+.chest .box{height:calc(6.4 * var(--u));background:#8a5230;border:calc(.4 * var(--u)) solid var(--ink);border-radius:0 0 calc(.6 * var(--u)) calc(.6 * var(--u));position:relative;transition:box-shadow .4s}
+.chest .box::before{content:'';position:absolute;left:12%;right:12%;top:0;bottom:0;border-left:calc(.6 * var(--u)) solid #f2c14e;border-right:calc(.6 * var(--u)) solid #f2c14e}
+.chest .box span{position:absolute;left:50%;top:18%;transform:translateX(-50%);font:calc(1.4 * var(--u))/1 var(--pix);background:#f2c14e;color:var(--ink);padding:calc(.5 * var(--u)) calc(.6 * var(--u));border:calc(.3 * var(--u)) solid var(--ink);border-radius:calc(.3 * var(--u))}
+.chest.open .lid{transform:translateY(calc(-1.2 * var(--u))) rotate(-12deg)}
+.chest.open .box{box-shadow:0 0 calc(3 * var(--u)) calc(1 * var(--u)) #ffd86b,inset 0 calc(1.2 * var(--u)) 0 #ffd86b}
+.rule{position:absolute;left:12%;right:12%;top:46.5%;bottom:27.5%;background:var(--paper);border:calc(.5 * var(--u)) solid var(--ink);border-radius:calc(1.2 * var(--u));box-shadow:inset 0 0 0 calc(.45 * var(--u)) var(--paper),inset 0 0 0 calc(.75 * var(--u)) var(--gold),0 calc(.8 * var(--u)) 0 #0005;padding:calc(.8 * var(--u)) calc(2.4 * var(--u));font:calc(3.3 * var(--u))/1 var(--vt);display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.rule>div{display:flex;flex-direction:column;gap:.25em}
+.rule b{font:.48em var(--pix);color:#7a2f22}
+.rule p{margin:0}
+.rule .f{font-size:1.3em}
+.rule .tiles i{font-size:.8em}
+.rule .tiles.big i{font-size:1.05em}
+
+/* diálogo */
+.dlg{position:absolute;left:2.5%;right:2.5%;bottom:2.5%;height:23%;z-index:6;display:flex;gap:calc(2 * var(--u));align-items:center;padding:calc(1.4 * var(--u)) calc(3 * var(--u)) calc(1.4 * var(--u)) calc(1.6 * var(--u));background:var(--paper);border:calc(.5 * var(--u)) solid var(--ink);border-radius:calc(1.4 * var(--u));box-shadow:inset 0 0 0 calc(.45 * var(--u)) var(--paper),inset 0 0 0 calc(.8 * var(--u)) var(--blue),0 calc(.8 * var(--u)) 0 #0006;cursor:pointer}
+.face{flex:0 0 auto;height:100%;aspect-ratio:1;background:#e9d9b0;border:calc(.35 * var(--u)) solid var(--ink);border-radius:calc(.8 * var(--u));display:grid;place-items:center;overflow:hidden}
+.face svg{width:80%}
+.name{position:absolute;top:calc(-3 * var(--u));left:calc(12 * var(--u));background:var(--blue);color:#fff3d1;font:calc(1.5 * var(--u))/1 var(--pix);padding:calc(.8 * var(--u)) calc(1.2 * var(--u));border:calc(.35 * var(--u)) solid var(--ink);border-radius:calc(.6 * var(--u))}
+#say{margin:0;flex:1;font:calc(4.3 * var(--u))/1.02 var(--vt)}
+#say.small{font-size:calc(3.6 * var(--u))}
+#ghost{opacity:0}
+.more{position:absolute;right:calc(1.6 * var(--u));bottom:calc(1 * var(--u));font-size:calc(1.8 * var(--u));color:var(--red);opacity:0}
+.dlg.ready .more{opacity:1;animation:bob .7s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(calc(.4 * var(--u)))}}
+.dots{position:absolute;right:calc(4.4 * var(--u));bottom:calc(1.3 * var(--u));display:flex;gap:calc(.6 * var(--u))}
+.dots i{width:calc(.9 * var(--u));height:calc(.9 * var(--u));background:#d9c28f;border-radius:50%}
+.dots i.on{background:var(--blue)}
+
+/* ---------- painel do apresentador ---------- */
+aside{width:330px;max-width:100%;max-height:calc(100dvh - 24px);overflow:auto;background:#211b16;border:2px solid #3a2f25;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:14px}
+aside h3{font:10px/1.4 var(--pix);color:#f4b365;margin:0 0 8px;letter-spacing:.04em}
+aside section{background:#2a231c;border:1px solid #43372a;border-radius:12px;padding:12px}
+.timer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#clock{font:44px/1 var(--vt);color:#fff1ce}
+#clock.late{color:#ff8a6b}
+#clock small{font-size:22px;color:#a8977a}
+#now{font-weight:700;color:#fff1ce;margin:0}
+#now-step{color:#a8977a;font-size:13px;margin:0 0 6px}
+#next-line{margin:0;color:#e2d3ae;font-size:14px;border-left:3px solid #f4b365;padding-left:10px}
+.btn{border:2px solid #110e0b;background:#3a3229;color:#fff1ce;border-radius:10px;padding:8px 12px;box-shadow:0 3px #110e0b}
+.btn:active{transform:translateY(2px);box-shadow:0 1px #110e0b}
+.btn.go{background:#8a3328}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#map{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#map button{width:100%;text-align:left;background:#2f271f;border:1px solid #4a3c2d;border-radius:8px;padding:6px 8px;color:#e2d3ae;font-size:13px}
+#map button[aria-current="true"]{background:#f4b365;color:#2a1f1a;border-color:#f4b365;font-weight:700}
+label{display:block;margin:8px 0 4px;font-size:13px;color:#e2d3ae}
+input,textarea{display:block;width:100%;background:#15110d;border:1px solid #5e4f3b;border-radius:8px;color:#fff1ce;padding:8px}
+textarea{min-height:58px;resize:vertical}
+#feedback{margin:8px 0 0;color:#ffd486;font-weight:600;min-height:1.4em}
+.keys{font-size:12.5px;color:#a8977a;margin:0}
+.keys kbd{font:11px var(--pix);background:#3a3229;border:1px solid #5e4f3b;border-radius:4px;padding:2px 5px;color:#fff1ce}
+:focus-visible{outline:3px solid #ffe7a3;outline-offset:2px}
+
+/* ---------- modo foco / TV ---------- */
+body.focus .app{padding:0;min-height:100dvh}
+body.focus aside,body.focus .hinge,body.focus .lower{display:none}
+body.focus .device{width:min(98vw,calc(98dvh * 1.6))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="device">
+    <div class="upper">
+      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+      <div class="bezel">
+        <section class="screen" id="screen" aria-live="polite">
+          <svg class="room" viewBox="-53.33 0 426.67 240" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
+            <defs>
+              <pattern id="wp" width="16" height="72" patternUnits="userSpaceOnUse"><rect width="16" height="72" fill="#5f7444"/><rect x="12" width="4" height="72" fill="#586b3f"/></pattern>
+              <pattern id="pl" width="48" height="24" patternUnits="userSpaceOnUse"><rect width="48" height="24" fill="#c98b51"/><rect y="11" width="48" height="1" fill="#b0743f"/><rect y="23" width="48" height="1" fill="#b0743f"/><rect width="1" height="12" fill="#b0743f"/><rect x="24" y="12" width="1" height="12" fill="#b0743f"/><rect x="8" y="4" width="10" height="1" fill="#d6a066"/><rect x="30" y="16" width="12" height="1" fill="#d6a066"/></pattern>
+              <pattern id="dm" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#8a9444"/><path d="M8 1 15 8 8 15 1 8Z" fill="#5f4a2c"/></pattern>
+            </defs>
+            <rect x="-60" width="440" height="72" fill="url(#wp)"/>
+            <rect x="-60" width="440" height="5" fill="#4a5a34"/>
+            <rect x="-60" y="74" width="440" height="166" fill="url(#pl)"/>
+            <rect x="-60" y="68" width="440" height="6" fill="#4a3426"/>
+            <rect x="-60" y="74" width="440" height="4" fill="#000" opacity=".12"/>
+            <!-- lado esquerdo: estante extra -->
+            <rect x="-48" y="4" width="42" height="70" fill="#7a4a2e" stroke="#3b2a20" stroke-width="1.5"/>
+            <rect x="-45" y="7" width="36" height="64" fill="#4d2f1d"/><g id="shelf2"></g>
+            <rect x="-45" y="24" width="36" height="3" fill="#8d5c37"/><rect x="-45" y="46" width="36" height="3" fill="#8d5c37"/>
+            <!-- lado direito: janela -->
+            <rect x="324" y="10" width="42" height="42" fill="#9fd0e6" stroke="#3b2a20" stroke-width="2"/>
+            <rect x="324" y="38" width="42" height="14" fill="#c6e6f2"/><rect x="344" y="10" width="2" height="42" fill="#7a5532"/><rect x="324" y="30" width="42" height="2" fill="#7a5532"/>
+            <rect x="320" y="52" width="50" height="4" fill="#9b7a55" stroke="#3b2a20" stroke-width=".6"/>
+            <!-- caixa e planta extras -->
+            <ellipse cx="350" cy="134" rx="16" ry="3" fill="#000" opacity=".15"/>
+            <rect x="336" y="114" width="28" height="20" fill="#b4834a" stroke="#3b2a20"/><rect x="336" y="114" width="28" height="5" fill="#c9995c" stroke="#3b2a20"/><rect x="346" y="122" width="8" height="5" fill="#f4ecd6" stroke="#3b2a20" stroke-width=".6"/>
+            <ellipse cx="-28" cy="150" rx="12" ry="3" fill="#000" opacity=".15"/>
+            <rect x="-36" y="136" width="16" height="14" fill="#b0563a" stroke="#3b2a20"/>
+            <circle cx="-28" cy="126" r="10" fill="#5e8a45" stroke="#3b2a20"/><circle cx="-35" cy="118" r="6" fill="#6f9e52" stroke="#3b2a20"/><circle cx="-20" cy="116" r="6" fill="#4f7a3b" stroke="#3b2a20"/><circle cx="-28" cy="110" r="5" fill="#6f9e52" stroke="#3b2a20"/>
+            <!-- pôster e relógio -->
+            <rect x="54" y="7" width="18" height="2" fill="#7a5532"/>
+            <rect x="56" y="9" width="14" height="22" fill="#f3ead2" stroke="#3b2a20"/>
+            <rect x="59" y="13" width="3" height="5" fill="#4a6fa5"/><rect x="63" y="19" width="3" height="6" fill="#4a6fa5"/>
+            <circle cx="231" cy="22" r="7" fill="#f6f0de" stroke="#3b2a20" stroke-width="1.5"/>
+            <path d="M231 22v-5M231 22h3" stroke="#3b2a20"/>
+            <!-- quadro -->
+            <rect x="98" y="8" width="124" height="48" fill="#f6f0de" stroke="#7a5532" stroke-width="3"/>
+            <rect x="104" y="56" width="112" height="3" fill="#9b7a55"/>
+            <text id="b1" x="160" y="31" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="10" fill="#38364f"></text>
+            <text id="b2" x="160" y="46" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="6.5" fill="#b33a2e"></text>
+            <!-- mesa e computador -->
+            <rect x="12" y="50" width="68" height="18" fill="#8d5c37" stroke="#3b2a20"/>
+            <rect x="12" y="68" width="68" height="9" fill="#6c4229" stroke="#3b2a20"/>
+            <rect x="18" y="77" width="4" height="6" fill="#4d2f1d"/><rect x="70" y="77" width="4" height="6" fill="#4d2f1d"/>
+            <rect x="20" y="32" width="26" height="22" fill="#e9e3d1" stroke="#3b2a20"/>
+            <rect x="24" y="36" width="18" height="13" fill="#6fae8a" stroke="#3b2a20"/>
+            <rect x="26" y="38" width="6" height="1" fill="#bfe8c9"/><rect x="26" y="41" width="10" height="1" fill="#bfe8c9"/>
+            <rect x="22" y="58" width="22" height="5" fill="#d8d0bb" stroke="#3b2a20" stroke-width=".6"/>
+            <rect x="52" y="53" width="15" height="10" fill="#f4ecd6" stroke="#3b2a20" stroke-width=".6"/>
+            <rect x="55" y="56" width="9" height="1" fill="#9a8f78"/><rect x="55" y="59" width="7" height="1" fill="#9a8f78"/>
+            <rect x="68" y="44" width="9" height="4" fill="#4a6fa5" stroke="#3b2a20"/><rect x="69" y="40" width="8" height="4" fill="#a8433a" stroke="#3b2a20"/>
+            <rect x="38" y="84" width="18" height="5" fill="#3e5630" stroke="#3b2a20"/><rect x="38" y="89" width="18" height="12" fill="#4f6b3a" stroke="#3b2a20"/>
+            <!-- estante -->
+            <rect x="240" y="4" width="74" height="70" fill="#7a4a2e" stroke="#3b2a20" stroke-width="1.5"/>
+            <rect x="243" y="7" width="68" height="64" fill="#4d2f1d"/>
+            <g id="shelf"></g>
+            <rect x="243" y="24" width="68" height="3" fill="#8d5c37"/><rect x="243" y="46" width="68" height="3" fill="#8d5c37"/>
+            <!-- planta direita -->
+            <ellipse cx="294" cy="98" rx="10" ry="3" fill="#000" opacity=".15"/>
+            <rect x="287" y="86" width="14" height="12" fill="#b0563a" stroke="#3b2a20"/>
+            <circle cx="294" cy="80" r="8" fill="#5e8a45" stroke="#3b2a20"/><circle cx="288" cy="76" r="5" fill="#6f9e52" stroke="#3b2a20"/><circle cx="300" cy="75" r="5" fill="#4f7a3b" stroke="#3b2a20"/>
+            <!-- tapete -->
+            <rect x="84" y="96" width="152" height="92" fill="#f2e3b6" stroke="#dcc283" stroke-width="4"/>
+            <rect x="94" y="104" width="132" height="76" fill="none" stroke="#e6d099" stroke-width="2"/>
+            <!-- cofre-forte -->
+            <ellipse cx="36" cy="157" rx="28" ry="4" fill="#000" opacity=".18"/>
+            <rect x="10" y="100" width="52" height="56" fill="#7d8794" stroke="#3b2a20" stroke-width="1.5"/>
+            <rect x="16" y="106" width="40" height="44" fill="#97a1ad" stroke="#3b2a20"/>
+            <circle cx="36" cy="128" r="10" fill="#c9ced6" stroke="#3b2a20"/><circle cx="36" cy="128" r="3" fill="#5d6570"/>
+            <rect x="35" y="118" width="2" height="3" fill="#3b2a20"/><rect x="50" y="122" width="3" height="12" fill="#5d6570"/>
+            <!-- planta esquerda -->
+            <ellipse cx="31" cy="184" rx="12" ry="3" fill="#000" opacity=".15"/>
+            <rect x="22" y="170" width="18" height="14" fill="#b0563a" stroke="#3b2a20"/>
+            <circle cx="31" cy="163" r="9" fill="#5e8a45" stroke="#3b2a20"/><circle cx="23" cy="160" r="6" fill="#6f9e52" stroke="#3b2a20"/><circle cx="39" cy="158" r="6" fill="#4f7a3b" stroke="#3b2a20"/>
+            <!-- armários -->
+            <rect x="-60" y="198" width="172" height="44" fill="#7a4a2e" stroke="#3b2a20" stroke-width="1.5"/>
+            <rect x="-58" y="199" width="169" height="5" fill="#9a6340"/>
+            <rect x="-50" y="206" width="110" height="34" fill="#4d2f1d"/><g id="cab1"></g>
+            <rect x="64" y="206" width="22" height="34" fill="#8d5c37" stroke="#3b2a20"/><rect x="87" y="206" width="22" height="34" fill="#8d5c37" stroke="#3b2a20"/>
+            <rect x="82" y="220" width="2" height="5" fill="#f2c14e"/><rect x="90" y="220" width="2" height="5" fill="#f2c14e"/>
+            <rect x="208" y="198" width="172" height="44" fill="#7a4a2e" stroke="#3b2a20" stroke-width="1.5"/>
+            <rect x="209" y="199" width="169" height="5" fill="#9a6340"/>
+            <rect x="212" y="206" width="158" height="34" fill="#4d2f1d"/><g id="cab2"></g>
+            <rect x="128" y="200" width="64" height="44" fill="url(#dm)" stroke="#e0c06a" stroke-width="3"/>
+          </svg>
+          <div id="hero" class="hero" aria-hidden="true"></div>
+          <div id="layer"></div>
+          <div class="hud" aria-hidden="true"><span id="part"></span><span id="count"></span></div>
+          <div class="dlg" id="dlg" title="Clique ou pressione A para avançar">
+            <div class="face" id="face" aria-hidden="true"></div>
+            <div class="name">MESTRE AGULHA</div>
+            <p id="say"><span id="typed"></span><span id="ghost" aria-hidden="true"></span></p>
+            <span class="more" aria-hidden="true">▼</span>
+            <div class="dots" id="dots" aria-hidden="true"></div>
+          </div>
+          <div class="fx"></div>
+        </section>
+      </div>
+    </div>
+    <div class="hinge"></div>
+    <div class="lower"><div class="pad">
+      <button class="round snd" id="b-snd" aria-label="Ligar ou desligar o som" title="Som (M)"></button>
+      <span class="lbl" style="left:46cqw;top:30.6cqw">SOM</span>
+      <div class="ring"></div>
+      <div class="dpad">
+        <span class="c"></span>
+        <button class="u" id="d-up" aria-label="Slide anterior" title="Slide anterior (↑)">▲</button>
+        <button class="l" id="d-left" aria-label="Voltar" title="Voltar (←)">◀</button>
+        <button class="r" id="d-right" aria-label="Avançar" title="Avançar (→)">▶</button>
+        <button class="d" id="d-down" aria-label="Próximo slide" title="Próximo slide (↓)">▼</button>
+      </div>
+      <span class="lbl" style="left:19cqw;top:31.5cqw">◀▶ FALAS ▲▼ SLIDES</span>
+      <div class="grill" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="pill"></div>
+      <button class="ab b" id="b-b" aria-label="Voltar" title="Voltar (X)">B</button>
+      <button class="ab a" id="b-a" aria-label="Avançar" title="Avançar (Z, Enter, espaço)">A</button>
+      <span class="lbl" style="left:81cqw;top:31.5cqw">B VOLTA · A AVANÇA</span>
+      <button class="round sel" id="b-sel" aria-label="Abrir tela da TV" title="Abrir tela da TV (T)"></button>
+      <button class="round start" id="b-start" aria-label="Modo foco e tela cheia" title="Foco e tela cheia (F)"></button>
+      <span class="lbl" style="left:37cqw;top:30.6cqw">TV</span>
+      <span class="lbl" style="left:55cqw;top:30.6cqw">FOCO</span>
+    </div><i class="led" id="led"></i>
+    </div>
+  </div>
+
+  <aside id="presenter" aria-label="Painel do apresentador">
+    <section class="timer">
+      <div><h3>TEMPO</h3><div id="clock">00:00 <small>/ 15:00</small></div></div>
+      <button class="btn" id="clock-reset">Zerar</button>
+    </section>
+    <section>
+      <h3>AGORA</h3>
+      <p id="now"></p><p id="now-step"></p>
+      <p id="next-line"></p>
+    </section>
+    <section id="game-online" hidden>
+      <h3>JOGO · CELULARES</h3>
+      <p id="g-info"></p>
+      <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:8px">
+        <button class="btn go" id="g-reveal">Revelar (R)</button><button class="btn" id="g-new">Nova rodada (N)</button>
+        <button class="btn" id="g-peek">Espiar frase</button><button class="btn" id="g-zero">Zerar placar</button></div>
+      <p id="g-feedback" role="status"></p>
+    </section>
+    <section id="game" hidden>
+      <h3>JOGO · EMISSOR</h3>
+      <form id="send">
+        <label for="message">Frase secreta</label><textarea id="message" maxlength="240" required></textarea>
+        <label for="key">Chave combinada (só letras)</label><input id="key" type="password" maxlength="32" pattern="[A-Za-z]+" required autocomplete="off">
+        <div class="row" style="margin-top:10px"><button class="btn go">Cifrar e transmitir</button></div>
+      </form>
+      <h3 style="margin-top:16px">JOGO · RECEPTOR</h3>
+      <form id="receive">
+        <label for="answerkey">Chave recebida</label><input id="answerkey" type="password" maxlength="32" pattern="[A-Za-z]+" required autocomplete="off">
+        <label for="guess">Leitura do receptor <small>(opcional)</small></label><textarea id="guess" maxlength="240" placeholder="Deixe vazio para o programa decifrar"></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn go">Validar e decifrar</button><button class="btn" type="button" id="reset">Nova rodada</button></div>
+      </form>
+      <p id="feedback" role="status"></p>
+    </section>
+    <section>
+      <h3>SLIDES</h3>
+      <ol id="map"></ol>
+    </section>
+    <section>
+      <div class="row">
+        <button class="btn" id="open">Abrir tela da TV</button>
+        <button class="btn" id="full">Foco + tela cheia</button>
+        <button class="btn" id="sound">Som: ligado</button>
+      </div>
+    </section>
+    <p class="keys"><kbd>→</kbd> <kbd>Enter</kbd> avança · <kbd>←</kbd> volta · <kbd>↑</kbd><kbd>↓</kbd> pula slide · <kbd>F</kbd> foco · <kbd>T</kbd> TV · <kbd>Esc</kbd> sai do foco. Passadores de slide funcionam.</p>
+  </aside>
+</div>
+
+<script src="agulha.js"></script>
+<script src="qrcode.min.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const tv = new URLSearchParams(location.search).has('tv');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- Cifra Agulha: agulha.js (mesma lógica do cifra_agulha_v.py) ---------- */
+const { alphabet, transform } = window.Agulha;
+const online = location.protocol.startsWith('http');
+
+/* ---------- pixel art ---------- */
+const PAL = { K: '#2a1f1a', H: '#2f2e40', B: '#b33a2e', S: '#f2c79a', E: '#2a1f1a', M: '#ffd86b', C: '#3d5a80', c: '#2c4363', W: '#f4ead2', R: '#b33a2e', P: '#3a2f2a', O: '#1e1714' };
+const HERO = [
+  '....KKKK....', '...KHHHHK...', '...KHHHHK...', '...KBBBBK...', '.KKHHHHHHKK.', '..KSSSSSSK..',
+  '..KSESSMEK..', '..KSSKKSSK..', '...KSSSSK...', '..KCWRRWCK..', '.KCCWRRWCCK.', '.KCCCRRCCCK.',
+  '.KSCCCCCCSK.', '..KCCCCCCK..', '..KcCCCCcK..', '...KPKKPK...', '...KPKKPK...', '..KOOKKOOK..'
+];
+function sprite(rows, from = 0, to = rows.length) {
+  let r = '';
+  rows.slice(from, to).forEach((row, y) => {
+    for (let x = 0; x < row.length;) {
+      const ch = row[x];
+      if (ch === '.') { x++; continue; }
+      let w = 1;
+      while (row[x + w] === ch) w++;
+      r += `<rect x="${x}" y="${y}" width="${w}" height="1" fill="${PAL[ch]}"/>`;
+      x += w;
+    }
+  });
+  return `<svg viewBox="0 0 ${rows[0].length} ${to - from}" shape-rendering="crispEdges">${r}</svg>`;
+}
+function books(x0, x1, base, hMax, seed) {
+  const cols = ['#a8433a', '#3f5f8a', '#d9a441', '#5c7a4a', '#7d4b7a', '#c9693a', '#2f6f6f', '#e8dcc0'];
+  let s = seed, x = x0, out = '';
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  while (x < x1 - 3) {
+    const w = 3 + Math.floor(rnd() * 3), h = hMax - Math.floor(rnd() * 6);
+    if (x + w > x1) break;
+    out += `<rect x="${x}" y="${base - h}" width="${w}" height="${h}" fill="${cols[Math.floor(rnd() * cols.length)]}" stroke="#2a1f1a" stroke-width=".5"/>`;
+    x += w + (rnd() < .12 ? 3 : 0);
+  }
+  return out;
+}
+$('shelf').innerHTML = books(244, 310, 24, 15, 3) + books(244, 310, 46, 17, 11) + books(244, 310, 70, 19, 29);
+$('cab1').innerHTML = books(-48, 58, 240, 30, 7);
+$('cab2').innerHTML = books(214, 368, 240, 30, 17);
+$('shelf2').innerHTML = books(-44, -10, 24, 15, 5) + books(-44, -10, 46, 17, 13) + books(-44, -10, 70, 19, 23);
+$('hero').innerHTML = sprite(HERO);
+$('face').innerHTML = sprite(HERO, 0, 10);
+
+/* ---------- conteúdo ---------- */
+const KEY = 'AGULHA';
+const MASK = [...new Set(KEY + alphabet)].join('');
+const KEY_UNIQ = new Set(KEY).size;
+const maskTiles = MASK.split('').map((c, i) => `<i class="${i < KEY_UNIQ ? 'key' : ''}">${c}</i>`).join('');
+const rounds = ['VISÃO V!', 'AGULHA', 'V de Vingança!', 'Ataque às 21h.', 'Aaaaa aaaaa?'];
+const tests = rounds.map(o => { const c = transform(o, KEY); return { o, c, r: transform(c, KEY, true) }; });
+const GAME = 7;
+let live = null;   // estado do servidor do jogo (agulha_jogo.mjs)
+const ONLINE_STATUS = {
+  off: () => 'Sem servidor do jogo. Rode node server/agulha_jogo.mjs e abra a apresentação por http://localhost:8080.',
+  espera: g => `Escaneie o QR code! ${g.jogadores ? g.jogadores + ' na sala. ' : ''}O primeiro a mandar uma frase vira o emissor.`,
+  'no-ar': g => `Código no ar, enviado por ${g.emissor}! Usem a chave ${g.chave} e a folha de cálculo do celular. Quem acertar primeiro ganha.`,
+  revelada: g => g.acertos.length ? `Revelado! ${g.acertos[0].nome} decifrou primeiro. Mais uma rodada?` : 'Revelado! Ninguém decifrou desta vez. Mais uma rodada?'
+};
+let serverUp = false;
+if (!online) fetch('http://localhost:8080/agulha.js', { mode: 'no-cors', cache: 'no-store' })
+  .then(() => { serverUp = true; if ($('go-online')) $('go-online').hidden = false; }).catch(() => {});
+function paintOffline() {
+  if ($('go-online')) $('go-online').hidden = !serverUp;
+  $('public-code').textContent = publicRound.code || '— nenhum código transmitido —';
+  const has = publicRound.recovered !== null;
+  $('answer-tag').hidden = $('public-answer').hidden = !has;
+  $('public-answer').textContent = publicRound.recovered ?? '';
+}
+function qrSVG(text) {
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(); let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+  return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#2a1f1a"/></svg>`;
+}
+const fmt = ms => (ms / 1000).toFixed(1) + ' s';
+function paintGame() {
+  if (!$('qr')) return;
+  const g = live;
+  if (!g) {
+    $('g-tag').textContent = 'SEM SERVIDOR'; $('public-code').textContent = 'node server/agulha_jogo.mjs';
+    $('answer-tag').hidden = $('public-answer').hidden = true; $('g-key').textContent = ''; $('g-rank').innerHTML = ''; return;
+  }
+  if ($('qr').dataset.url !== g.url) { $('qr').innerHTML = qrSVG(g.url); $('qr').dataset.url = g.url; $('qr-url').textContent = g.url.replace('http://', ''); }
+  $('g-players').textContent = `${g.jogadores} jogador${g.jogadores === 1 ? '' : 'es'}`;
+  $('g-tag').textContent = g.fase === 'espera' ? 'AGUARDANDO O EMISSOR…' : `CÓDIGO NO AR · ${g.emissor}`.toUpperCase();
+  $('public-code').textContent = g.codigo || '— nenhum código ainda —';
+  $('g-key').innerHTML = `Chave: <span class="k">${esc(g.chave)}</span>` + (g.fase === 'no-ar' ? ` · ${g.tentativas} tentativa${g.tentativas === 1 ? '' : 's'}` : '');
+  const rev = g.fase === 'revelada';
+  $('answer-tag').hidden = $('public-answer').hidden = !rev;
+  $('public-answer').textContent = rev ? g.frase : '';
+  const rows = g.fase === 'espera'
+    ? g.ranking.slice(0, 4).map((r, i) => `<li><b>${i + 1}º</b> ${esc(r.nome)} <span>${r.pontos} pts</span></li>`)
+    : g.acertos.slice(0, 4).map((a, i) => `<li><b>${i + 1}º</b> ${esc(a.nome)} <span>${fmt(a.ms)}</span></li>`);
+  $('g-rank').innerHTML = rows.join('') || `<li class="none">${g.fase === 'espera' ? 'Placar vazio' : 'Ninguém decifrou ainda…'}</li>`;
+}
+let lastLine = '';
+function onLive(g) {
+  live = g;
+  if (page !== GAME) { presenter(); return; }
+  paintGame(); fit();
+  const line = lineAt(GAME, 0);
+  if (line !== lastLine) { lastLine = line; say(); }
+  presenter();
+}
+if (online) {
+  const es = new EventSource('/api/eventos?tela=1');
+  es.onmessage = e => onLive(JSON.parse(e.data));
+  es.onerror = () => { if (es.readyState === 2) onLive(null); };
+}
+async function control(acao) {
+  try {
+    const r = await fetch('/api/' + acao, { method: 'POST' }); const d = await r.json();
+    if (!d.ok) throw new Error(d.erro);
+    return d;
+  } catch (e) { if ($('g-feedback')) $('g-feedback').textContent = 'Erro: ' + e.message; }
+}
+let publicRound = { code: '', recovered: null, status: 'idle' };
+const STATUS = {
+  idle: 'Aguardando o emissor. A frase e a chave são digitadas no painel do apresentador, longe dos olhos da plateia.',
+  sent: 'Código no ar! Receptor, use a chave combinada. Você pode tentar ler a mensagem antes da revelação.',
+  solved: 'Missão cumprida! O receptor leu a mensagem certa antes da revelação.',
+  opened: 'Chave correta. O programa decifrou o código e a mensagem voltou exatamente igual.'
+};
+
+const S = [
+  { title: 'Abertura', part: 'INÍCIO', board: ['AGULHA', 'CIFRA AUTORAL'], kind: 'scene', hero: [47.5, 44],
+    html: '<div class="chip">SEGURANÇA DE SISTEMAS DE INFORMAÇÃO</div><div class="press">▶ PRESSIONE A</div>',
+    steps: ['Bem-vindo ao laboratório da cifra Agulha. Eu sou o Mestre Agulha, e hoje vamos esconder uma mensagem.',
+      'Uma mensagem. Uma chave. Duas pessoas para fechar a missão: uma cifra e a outra recupera.'] },
+
+  { title: 'Inspirações', part: 'PARTE 1 · A IDEIA', board: ['INSPIRAÇÕES', ''], kind: 'window',
+    html: `<h2>Três pistas</h2><div class="cards3">
+      <div class="card" data-s="1"><span class="ic">?</span><b>ARSÈNE LUPIN</b><p>O enigma de <i>A Agulha Oca</i> dá o nome e a ideia de um alfabeto disfarçado.</p></div>
+      <div class="card" data-s="2"><span class="ic">»</span><b>VISION QUEST</b><p>Cada etapa carrega a anterior. Cada letra carrega o resultado da letra de antes.</p></div>
+      <div class="card" data-s="3"><span class="ic">V</span><b>V DE VINGANÇA</b><p>O V romano vale cinco: blocos de cinco letras, com a ordem rompida.</p></div></div>`,
+    steps: ['Toda boa cifra começa com uma história. A Agulha junta três pistas.',
+      'Arsène Lupin: o enigma de A Agulha Oca deu o nome e a ideia de um alfabeto disfarçado.',
+      'Vision Quest: cada etapa carrega a anterior. Aqui, cada letra carrega o resultado da letra que veio antes.',
+      'V de Vingança: o V romano vale cinco. A mensagem é cortada em blocos de cinco e a ordem é rompida.'] },
+
+  { title: 'Regras (cofres)', part: 'PARTE 1 · A IDEIA', board: ['ESCOLHA COM', 'SABEDORIA...'], kind: 'scene', hero: [27.5, 30],
+    html: `<div class="desk3"></div><div class="chests">
+      <div class="chest" data-open="1"><div class="lid"></div><div class="box"><span>1</span></div></div>
+      <div class="chest" data-open="2"><div class="lid"></div><div class="box"><span>2</span></div></div>
+      <div class="chest" data-open="3"><div class="lid"></div><div class="box"><span>3</span></div></div></div>
+      <div class="rule">
+        <div data-only="0"><b>TRÊS COFRES, TRÊS REGRAS</b><p>Pressione A para abrir um cofre por vez.</p></div>
+        <div data-only="1"><b>COFRE 1 · DISFARCE</b><p>Chave <span class="k">AGULHA</span> (o A repetido sai) + resto de A–Z:</p><div class="tiles">${maskTiles}</div></div>
+        <div data-only="2"><b>COFRE 2 · ENCADEAMENTO</b><p>A = 0 … Z = 25 · s₀ = semente sorteada · a chave se repete</p><p class="f">sᵢ = (xᵢ + kᵢ + sᵢ₋₁) mod 26</p></div>
+        <div data-only="3"><b>COFRE 3 · RUPTURA</b><p>Cada bloco de 5 é lido das pontas para o centro:</p><div class="tiles big"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i>&nbsp;→&nbsp;<i class="key">1</i><i class="key">5</i><i class="key">2</i><i class="key">4</i><i class="key">3</i></div></div>
+        <div data-only="4"><b>FORA DA CONTA</b><p>Acentos, espaços, números e pontuação ficam no lugar. Maiúsculas e minúsculas são preservadas.</p><div class="tiles"><i>Ã</i><i>Ç</i><i>2</i><i>1</i><i>!</i><i>?</i><i>␣</i></div></div>
+      </div>`,
+    steps: ['Três cofres guardam as regras da cifra Agulha. Vamos abrir um de cada vez.',
+      'Cofre 1, Disfarce: o alfabeto começa pelas letras únicas da chave e é completado com o resto de A a Z.',
+      'Cofre 2, Encadeamento: a letra vira número, soma a letra da chave e o estado anterior. O primeiro estado é uma semente sorteada a cada envio.',
+      'Cofre 3, Ruptura: cada bloco de cinco é lido das pontas para o centro, na ordem 1, 5, 2, 4, 3.',
+      'Só as letras de A a Z entram na conta. O resto fica onde está, e a caixa de cada letra é preservada.'] },
+
+  { title: 'Modelagem matemática', part: 'PARTE 1 · A IDEIA', board: ['MODELAGEM', ''], kind: 'window',
+    html: `<h2>Modelagem matemática</h2><div class="two">
+      <div class="card" data-s="1"><b>CIFRAR</b><p>xᵢ: letra (A = 0 … Z = 25)</p><p>kᵢ = chave[i mod n] · s₀ = semente (0–25)</p><p class="f">sᵢ = (xᵢ + kᵢ + sᵢ₋₁) mod 26</p><p class="f">c = M[s₀] – M( T(s) )</p></div>
+      <div class="card" data-s="2"><b>DECIFRAR</b><p>s₀ = M⁻¹(1ª letra) · s = T⁻¹( M⁻¹(c) )</p><p class="f">xᵢ = (sᵢ − kᵢ − sᵢ₋₁) mod 26</p><p>M e T são permutações → têm inversa.</p><p>A semente viaja no código; a chave, não.</p></div></div>
+      <div class="card" data-s="3"><b>DIFERENCIAL</b><p>Letras iguais não geram letras iguais, e cada envio muda: <span class="hl">Aaaaa aaaaa?</span> → <span class="hl">${esc(transform('Aaaaa aaaaa?', KEY))}</span> ou <span class="hl">${esc(transform('Aaaaa aaaaa?', KEY))}</span></p></div>`,
+    steps: ['Agora a matemática. x é a letra em número, k é a letra da chave e s é o estado que passa de uma letra para a outra. O s₀ é uma semente sorteada.',
+      'Para cifrar, somo letra, chave e estado anterior em módulo 26. Depois T troca a ordem e M troca o alfabeto. A semente vai na frente, disfarçada por M.',
+      'Para decifrar, desfaço tudo ao contrário. Funciona porque M e T são permutações: sempre têm inversa.',
+      'O diferencial é o encadeamento: cada letra depende de todas as anteriores, e a semente faz a mesma frase sair diferente a cada envio.'] },
+
+  { title: 'Exemplo: cifrar', part: 'PARTE 2 · DEMONSTRAÇÃO', board: ['VISÃO V!', 'CHAVE AGULHA'], kind: 'window',
+    html: `<h2>Cifrar VISÃO V! · semente s₀ = 14 → M[14] = <span class="k">N</span></h2><div class="tiles">${maskTiles}</div>
+      <table><thead><tr><th>LETRA</th><th>x</th><th>k</th><th>sᵢ₋₁</th><th>CONTA</th><th>sᵢ</th><th>M[sᵢ]</th></tr></thead><tbody>
+      <tr data-s="2"><td>V</td><td>21</td><td class="k">A 0</td><td>14</td><td>21+0+14 = 35</td><td class="st">9</td><td><b>F</b></td></tr>
+      <tr data-s="3"><td>I</td><td>8</td><td class="k">G 6</td><td>9</td><td>8+6+9 = 23</td><td class="st">23</td><td><b>X</b></td></tr>
+      <tr data-s="4"><td>S</td><td>18</td><td class="k">U 20</td><td>23</td><td>18+20+23 = 61</td><td class="st">9</td><td><b>F</b></td></tr>
+      <tr data-s="5"><td>O</td><td>14</td><td class="k">L 11</td><td>9</td><td>14+11+9 = 34</td><td class="st">8</td><td><b>E</b></td></tr>
+      <tr data-s="6"><td>V</td><td>21</td><td class="k">H 7</td><td>8</td><td>21+7+8 = 36</td><td class="st">10</td><td><b>I</b></td></tr></tbody></table>
+      <p data-s="7">Ruptura: FXFEI → posições 1,5,2,4,3 → <span class="hl">FIXEF</span></p>
+      <code class="code" data-s="8">VISÃO V!  →  N-FIXÃE F!</code>`,
+    steps: ['Vamos cifrar VISÃO V! com a chave AGULHA. O Ã, o espaço e o ! ficam fora da conta.',
+      'Primeiro o programa sorteia a semente. Para a demonstração, fixei s₀ = 14. No alfabeto disfarçado, 14 é N: o código vai começar com N-.',
+      'V vale 21. Somo A = 0 e a semente 14: 35 mod 26 = 9. No alfabeto disfarçado, a posição 9 é F.',
+      'I vale 8. Somo G = 6 e o estado anterior 9: dá 23, que vira X.',
+      'S vale 18. Somo U = 20 e o 23 anterior: 61 mod 26 = 9, que vira F.',
+      'O vale 14. Somo L = 11 e o 9 anterior: 34 mod 26 = 8, que vira E.',
+      'V de novo, mas agora o resultado muda: 21 + 7 + 8 = 36, que dá 10 e vira I. O primeiro V tinha virado F.',
+      'Bloco pronto: FXFEI. A ruptura lê as posições 1, 5, 2, 4, 3 e gera FIXEF.',
+      'A semente vai na frente e os símbolos voltam aos seus lugares. Mensagem cifrada: N-FIXÃE F!'] },
+
+  { title: 'Exemplo: decifrar', part: 'PARTE 2 · DEMONSTRAÇÃO', board: ['N-FIXÃE F!', 'DE VOLTA'], kind: 'window',
+    html: `<h2>Recuperar a mensagem</h2>
+      <p data-s="1">Semente: <span class="k">N</span> → M⁻¹ = <b>14</b> · ruptura desfeita: FIXEF → <span class="hl">FXFEI</span></p>
+      <table><thead><tr><th>CIFRA</th><th>sᵢ = M⁻¹</th><th>k</th><th>CONTA (mod 26)</th><th>x</th><th>LETRA</th></tr></thead><tbody>
+      <tr data-s="2"><td>F</td><td class="st">9</td><td class="k">A 0</td><td>9 − 0 − 14 = −5 ≡ 21</td><td>21</td><td><b>V</b></td></tr>
+      <tr data-s="3"><td>X</td><td class="st">23</td><td class="k">G 6</td><td>23 − 6 − 9 = 8</td><td>8</td><td><b>I</b></td></tr>
+      <tr data-s="4"><td>F</td><td class="st">9</td><td class="k">U 20</td><td>9 − 20 − 23 = −34 ≡ 18</td><td>18</td><td><b>S</b></td></tr>
+      <tr data-s="5"><td>E</td><td class="st">8</td><td class="k">L 11</td><td>8 − 11 − 9 = −12 ≡ 14</td><td>14</td><td><b>O</b></td></tr>
+      <tr data-s="6"><td>I</td><td class="st">10</td><td class="k">H 7</td><td>10 − 7 − 8 = −5 ≡ 21</td><td>21</td><td><b>V</b></td></tr></tbody></table>
+      <code class="code ok" data-s="7">N-FIXÃE F!  →  VISÃO V!</code>`,
+    steps: ['Agora o caminho de volta. Recebi N-FIXÃE F! e conheço a chave AGULHA.',
+      'A primeira letra é a semente: N está na posição 14, então s₀ = 14. Depois desfaço a ruptura: FIXEF volta a ser FXFEI.',
+      'F está na posição 9 do alfabeto disfarçado. 9 − 0 − 14 = −5, que em módulo 26 é 21: V.',
+      'X é 23. Subtraio G = 6 e o estado anterior 9: dá 8, que é I.',
+      'F é 9 de novo, mas agora vira outra letra: 9 − 20 − 23 = −34 ≡ 18: S.',
+      'E é 8. 8 − 11 − 9 = −12 ≡ 14: O.',
+      'I é 10. 10 − 7 − 8 = −5 ≡ 21: V.',
+      'Devolvo os símbolos e a mensagem original reaparece: VISÃO V!'] },
+
+  { title: 'Cinco testes', part: 'PARTE 3 · PROGRAMA', board: ['5 TESTES', 'CHAVE AGULHA'], kind: 'window',
+    html: `<h2>Cinco transmissões</h2><p>Calculadas ao vivo pelo programa, com a chave <span class="k">AGULHA</span>.</p>
+      <table><thead><tr><th>#</th><th>ORIGINAL</th><th>CIFRADA</th><th>RECUPERADA</th><th>OK</th></tr></thead><tbody>
+      ${tests.map((t, i) => `<tr data-s="${i + 1}"><td>${i + 1}</td><td>${esc(t.o)}</td><td class="st">${esc(t.c)}</td><td>${esc(t.r)}</td><td>${t.r === t.o ? '✔' : '✘'}</td></tr>`).join('')}
+      </tbody></table>`,
+    steps: ['Agora quem calcula é o programa. Estas saídas são geradas ao vivo, com a chave AGULHA e uma semente nova para cada teste.',
+      ...tests.map((t, i) => `Teste ${i + 1}: "${t.o}" vira "${t.c}" e volta ${t.r === t.o ? 'igual' : 'DIFERENTE'}.`),
+      `${tests.filter(t => t.r === t.o).length} de 5: todas as mensagens voltaram exatamente como eram.`] },
+
+  { title: 'Jogo ao vivo', part: 'PARTE 3 · PROGRAMA', board: ['TRANSMISSÃO', 'SECRETA'], kind: 'window',
+    html: online ? `<h2>Transmissão secreta · aponte a câmera!</h2><div class="gm">
+        <div class="qr"><div id="qr"></div><small id="qr-url"></small><small id="g-players"></small></div>
+        <div class="gs"><span class="tag" id="g-tag"></span><code class="code" id="public-code"></code>
+          <p id="g-key"></p><span class="tag" id="answer-tag">MENSAGEM REVELADA</span><code class="code ok" id="public-answer"></code>
+          <ol class="gr" id="g-rank"></ol></div></div>`
+      : `<h2>Transmissão secreta</h2><div class="gm">
+        <div class="qr off"><b>QR CODE<br>DESLIGADO</b><small>Abra pelo<br>iniciar-apresentacao.bat</small><a id="go-online" hidden href="http://localhost:8080/#8">▶ ABRIR COM QR</a></div>
+        <div class="gs"><p>Arquivo aberto direto: o jogo pelo celular precisa do servidor. Aqui, o emissor usa o painel do apresentador.</p>
+      <span class="tag">CÓDIGO NO AR</span><code class="code" id="public-code"></code>
+      <span class="tag" id="answer-tag">MENSAGEM REVELADA</span><code class="code ok" id="public-answer"></code></div></div>`,
+    init() { online ? paintGame() : paintOffline(); },
+    steps: [() => online ? ONLINE_STATUS[live?.fase || 'off'](live) : STATUS[publicRound.status]] },
+
+  { title: 'Segurança', part: 'PARTE 3 · PROGRAMA', board: ['AGULHA 2', ''], kind: 'window',
+    html: `<h2>Cifra autoral e versão reforçada</h2><div class="cards3">
+      <div class="card" data-s="1"><b>AGULHA</b><p>Usada no jogo e no exemplo. A semente muda o código a cada envio, mas espaços, acentos e pontuação continuam à vista.</p></div>
+      <div class="card" data-s="2"><b>AGULHA 2</b><p>Versão em Node.js com padrões profissionais (scrypt + AES-256-GCM): esconde a mensagem inteira e detecta se o código foi alterado.</p></div>
+      <div class="card" data-s="3"><b>CONCLUSÃO</b><p>Os testes provam que a mensagem volta com a chave certa. A resistência a ataques depende da versão e da senha.</p></div></div>`,
+    steps: ['Uma cifra autoral é ótima para aprender, mas tem limites. Vamos ser honestos sobre eles.',
+      'Agulha: a semente já faz a mesma frase sair diferente, mas espaços e pontuação continuam à vista e a chave é curta. É uma cifra para aprender.',
+      'Agulha 2: usa ferramentas profissionais. A senha vira uma chave difícil de adivinhar, a mensagem inteira some, e se alguém mexer no código o programa avisa.',
+      'Conclusão: a mensagem sempre volta com a chave certa. A resistência depende da versão escolhida e da força da senha.'] },
+
+  { title: 'Encerramento', part: 'FIM', board: ['MISSÃO', 'CUMPRIDA!'], kind: 'scene', hero: [47.5, 44],
+    html: '<div class="chip">AGULHA · OBRIGADO!</div><div class="press">PERGUNTAS?</div>',
+    steps: ['Missão cumprida: a mensagem foi escondida, transmitida e recuperada.',
+      'Obrigado pela atenção! Alguma pergunta para o Mestre Agulha?'] }
+];
+
+/* ---------- motor da apresentação ---------- */
+let page = 0, step = 0, full = '', raf = 0, t0 = null, sound = !tv, tvWindow = null;
+const CPS = 55;
+
+function lineAt(p, s) { const l = S[p].steps[s]; return typeof l === 'function' ? l() : l; }
+
+function fit() {
+  const w = document.querySelector('.win');
+  if (!w) return;
+  let f = 1;
+  w.classList.add('measuring');
+  w.style.setProperty('--f', f);
+  while (w.scrollHeight > w.clientHeight + 1 && f > .6) { f -= .03; w.style.setProperty('--f', f); }
+  w.classList.remove('measuring');
+}
+
+function say() {
+  cancelAnimationFrame(raf); raf = 0;
+  full = lineAt(page, step);
+  const T = $('typed'), G = $('ghost'), D = $('dlg'), P = $('say');
+  D.classList.remove('ready');
+  T.textContent = ''; G.textContent = full;
+  P.classList.remove('small');
+  if (P.offsetHeight > $('face').offsetHeight + 2) P.classList.add('small');
+  if (reduced) return done();
+  const start = performance.now();
+  const tick = now => {
+    const n = Math.min(full.length, Math.floor((now - start) * CPS / 1000));
+    T.textContent = full.slice(0, n); G.textContent = full.slice(n);
+    if (n < full.length) raf = requestAnimationFrame(tick);
+    else { raf = 0; D.classList.add('ready'); }
+  };
+  raf = requestAnimationFrame(tick);
+}
+function done() { cancelAnimationFrame(raf); raf = 0; $('typed').textContent = full; $('ghost').textContent = ''; $('dlg').classList.add('ready'); }
+
+function applyStep() {
+  const L = $('layer');
+  L.querySelectorAll('[data-s]').forEach(e => { const n = +e.dataset.s; e.classList.toggle('on', step >= n); e.classList.toggle('now', step === n && n > 0); });
+  L.querySelectorAll('[data-only]').forEach(e => e.classList.toggle('on', step === +e.dataset.only));
+  L.querySelectorAll('[data-open]').forEach(e => e.classList.toggle('open', step >= +e.dataset.open));
+  const n = S[page].steps.length;
+  $('dots').innerHTML = n > 1 ? S[page].steps.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('') : '';
+  say();
+  presenter();
+}
+
+function render() {
+  const s = S[page];
+  $('b1').textContent = s.board[0];
+  $('b1').setAttribute('font-size', s.board[0].length > 10 ? 8.5 : 10);
+  $('b2').textContent = s.board[1] || '';
+  $('screen').classList.toggle('dim', s.kind === 'window');
+  $('layer').innerHTML = s.kind === 'window' ? `<div class="win">${s.html}</div>` : `<div class="ov">${s.html}</div>`;
+  const h = $('hero');
+  h.hidden = !s.hero;
+  if (s.hero) { h.style.left = s.hero[0] + '%'; h.style.top = s.hero[1] + '%'; }
+  $('part').textContent = s.part;
+  $('count').textContent = String(page + 1).padStart(2, '0') + ' / ' + String(S.length).padStart(2, '0');
+  s.init?.();
+  fit();
+  applyStep();
+}
+
+function sync() { if (tvWindow && !tvWindow.closed) tvWindow.postMessage({ type: 'agulha-view', page, step, publicRound }, '*'); }
+function startClock() { if (t0 === null && !tv) t0 = Date.now(); }
+
+function next() {
+  if (raf) return done();
+  startClock();
+  if (step < S[page].steps.length - 1) { step++; applyStep(); }
+  else if (page < S.length - 1) { page++; step = 0; render(); }
+  else return;
+  sync();
+}
+function back() {
+  if (step > 0) { step--; applyStep(); }
+  else if (page > 0) { page--; step = S[page].steps.length - 1; render(); }
+  else return;
+  sync();
+}
+function go(p) {
+  p = Math.max(0, Math.min(S.length - 1, p));
+  if (p === page) return;
+  startClock();
+  page = p; step = 0; render(); sync();
+}
+
+/* ---------- som ---------- */
+let ac = null;
+function blip(freq) {
+  if (!sound) return;
+  try {
+    ac ||= new AudioContext();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = 'square'; o.frequency.value = freq;
+    g.gain.setValueAtTime(.03, t); g.gain.exponentialRampToValueAtTime(.0001, t + .08);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .09);
+  } catch {}
+}
+function toggleSound() {
+  sound = !sound;
+  $('sound').textContent = 'Som: ' + (sound ? 'ligado' : 'desligado');
+  $('led').classList.toggle('off', !sound);
+}
+
+/* ---------- foco, TV ---------- */
+async function toggleFocus(force) {
+  const on = force ?? !document.body.classList.contains('focus');
+  if (!tv) document.body.classList.toggle('focus', on);
+  try {
+    if (on && !document.fullscreenElement) await document.documentElement.requestFullscreen();
+    else if (!on && document.fullscreenElement) await document.exitFullscreen();
+  } catch {}
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !tv) document.body.classList.remove('focus'); });
+
+function openTV() {
+  const url = new URL(location.href);
+  url.searchParams.set('tv', '1');
+  tvWindow = window.open(url.href, 'agulha-tv', 'popup,width=1280,height=960');
+  if (!tvWindow) $('next-line').textContent = 'O navegador bloqueou a janela. Permita pop-ups para este arquivo.';
+  else tvWindow.focus();
+}
+
+/* ---------- controles ---------- */
+const ACT = {
+  a: ['b-a', next, 880], b: ['b-b', back, 440], right: ['d-right', next, 880], left: ['d-left', back, 440],
+  up: ['d-up', () => go(page - 1), 520], down: ['d-down', () => go(page + 1), 660],
+  start: ['b-start', () => toggleFocus(), 300], sel: ['b-sel', openTV, 300], snd: ['b-snd', toggleSound, 1200]
+};
+function run(name) {
+  const [id, fn, freq] = ACT[name];
+  const el = $(id);
+  el.classList.add('down'); setTimeout(() => el.classList.remove('down'), 120);
+  blip(freq); fn();
+}
+const KEYS = {
+  ArrowRight: 'right', ArrowLeft: 'left', ArrowUp: 'up', ArrowDown: 'down',
+  Enter: 'a', ' ': 'a', z: 'a', Z: 'a', PageDown: 'a', x: 'b', X: 'b', Backspace: 'b', PageUp: 'b',
+  f: 'start', F: 'start', t: 'sel', T: 'sel', m: 'snd', M: 'snd'
+};
+document.addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select,[contenteditable]')) return;
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('button')) return;
+  if (e.key === 'Escape' && !tv) { document.body.classList.remove('focus'); return; }
+  if (e.key === 'Home' && !tv) { e.preventDefault(); go(0); return; }
+  if (online && !tv && page === GAME && /^[rRnN]$/.test(e.key)) { e.preventDefault(); control(/[rR]/.test(e.key) ? 'revelar' : 'nova'); return; }
+  const act = KEYS[e.key];
+  if (!act) return;
+  if (tv && act !== 'start') return;
+  e.preventDefault();
+  if (tv) toggleFocus(!document.fullscreenElement); else run(act);
+});
+
+if (tv) {
+  document.body.classList.add('focus', 'tv');
+  $('presenter').remove();
+  window.addEventListener('message', e => {
+    const d = e.data;
+    if (e.source !== window.opener || d?.type !== 'agulha-view' || !S[d.page]) return;
+    const samePage = d.page === page;
+    if (!online) publicRound = d.publicRound;
+    page = d.page; step = d.step;
+    samePage && page !== GAME ? applyStep() : render();
+  });
+  window.opener?.postMessage({ type: 'agulha-ready' }, '*');
+} else {
+  for (const [name, [id]] of Object.entries(ACT)) $(id).addEventListener('click', () => run(name));
+  $('dlg').addEventListener('click', () => run('a'));
+  $('open').onclick = openTV;
+  $('full').onclick = () => toggleFocus(true);
+  $('sound').onclick = toggleSound;
+  window.addEventListener('message', e => { if (e.source === tvWindow && e.data?.type === 'agulha-ready') sync(); });
+
+  $('map').innerHTML = S.map((s, i) => `<li><button data-go="${i}">${i + 1}. ${esc(s.title)}</button></li>`).join('');
+  $('map').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(+b.dataset.go); });
+
+  setInterval(() => {
+    if (t0 === null) return;
+    const sec = Math.floor((Date.now() - t0) / 1000);
+    $('clock').innerHTML = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')} <small>/ 15:00</small>`;
+    $('clock').classList.toggle('late', sec >= 13 * 60);
+  }, 500);
+  $('clock-reset').onclick = () => { t0 = null; $('clock').innerHTML = '00:00 <small>/ 15:00</small>'; $('clock').classList.remove('late'); };
+
+  $('g-reveal').onclick = () => control('revelar');
+  $('g-new').onclick = () => { $('g-feedback').textContent = ''; control('nova'); };
+  $('g-zero').onclick = () => { if (confirm('Zerar jogadores e placar?')) control('zerar'); };
+  $('g-peek').onclick = async () => { const d = await control('espiar'); if (d) $('g-feedback').textContent = d.frase ? 'Frase: ' + d.frase : 'Nenhuma frase ainda.'; };
+  const refreshGame = () => { if (page === GAME) { step = 0; render(); } sync(); };
+  $('send').addEventListener('submit', e => {
+    e.preventDefault();
+    const original = $('message').value;
+    if (!/[A-Za-z]/.test(original)) { $('feedback').textContent = 'Use pelo menos uma letra de A a Z na frase.'; return; }
+    const key = $('key').value.toUpperCase();
+    window.secretKey = key;
+    publicRound = { code: transform(original, key), recovered: null, status: 'sent' };
+    $('send').reset(); $('receive').reset();
+    $('feedback').textContent = 'Mensagem enviada. Passe o controle ao receptor.';
+    refreshGame();
+    $('answerkey').focus();
+  });
+  $('receive').addEventListener('submit', e => {
+    e.preventDefault();
+    const key = window.secretKey;
+    if (!key || $('answerkey').value.toUpperCase() !== key) {
+      $('feedback').textContent = key ? 'Chave incorreta. Tente novamente.' : 'Envie uma mensagem primeiro.';
+      return;
+    }
+    const recovered = transform(publicRound.code, key, true);
+    const guess = $('guess').value;
+    if (guess && guess !== recovered) { $('feedback').textContent = 'A leitura ainda não bate. Confira letras, espaços e pontuação.'; return; }
+    publicRound = { ...publicRound, recovered, status: guess ? 'solved' : 'opened' };
+    $('receive').reset();
+    $('feedback').textContent = 'Mensagem revelada na tela.';
+    refreshGame();
+  });
+  $('reset').onclick = () => {
+    window.secretKey = null;
+    publicRound = { code: '', recovered: null, status: 'idle' };
+    $('send').reset(); $('receive').reset(); $('feedback').textContent = '';
+    refreshGame();
+    $('message').focus();
+  };
+}
+
+function presenter() {
+  if (tv) return;
+  const s = S[page];
+  $('now').textContent = `${page + 1}. ${s.title}`;
+  $('now-step').textContent = `Fala ${step + 1} de ${s.steps.length}`;
+  $('next-line').textContent = step < s.steps.length - 1 ? 'Próxima fala: ' + lineAt(page, step + 1)
+    : S[page + 1] ? 'Próximo slide: ' + S[page + 1].title : 'Fim da apresentação.';
+  $('game').hidden = online || page !== GAME;
+  $('game-online').hidden = !online || page !== GAME;
+  if (online && page === GAME) $('g-info').textContent = live
+    ? `${live.jogadores} jogador(es) · rodada ${live.rodada} · ${live.fase === 'espera' ? 'aguardando emissor' : live.fase === 'no-ar' ? `no ar (${live.acertos.length} acerto(s), ${live.tentativas} tentativa(s))` : 'revelada'}`
+    : 'Servidor do jogo desconectado.';
+  document.querySelectorAll('#map [data-go]').forEach(b => b.setAttribute('aria-current', String(+b.dataset.go === page)));
+}
+
+{ const h = parseInt(location.hash.slice(1), 10); if (h >= 1 && h <= S.length) page = h - 1; }
+render();
+document.fonts?.ready.then(() => { fit(); say(); });
+</script>
+</body>
+</html>

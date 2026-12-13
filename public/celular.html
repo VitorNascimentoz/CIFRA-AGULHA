@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2a94c">
+<title>Agulha · Transmissão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3a2a20;--shell:#f2a94c;--shell-hi:#ffcd7f;--shell-lo:#d9862f;--paper:#fbf3dc;--paper-2:#fff9ea;--gold:#e3b763;--red:#b33a2e;--blue:#2f5d8a;--ok:#2f7d4a;
+  --pix:'Press Start 2P',ui-monospace,monospace;--vt:'VT323',ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100dvh}
+body{background:var(--shell);color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+header{display:flex;min-width:0;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+h1{font:13px/1.3 var(--pix);margin:0}
+.pts{font:9px var(--pix);max-width:55%;overflow:hidden;text-overflow:ellipsis;background:var(--ink);color:#ffd486;padding:6px 8px;border-radius:6px;white-space:nowrap}
+.card{min-width:0;background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 5px 0 var(--shell-lo)}
+h2{font:11px/1.4 var(--pix);margin:0 0 10px;color:#7a2f22}
+p{margin:0 0 8px}
+small,.muted{color:#7a5a3a}
+label{display:block;font:9px var(--pix);margin:10px 0 6px;color:#7a5a3a}
+input[type=text]{width:100%;padding:12px;border:3px solid var(--ink);border-radius:8px;background:var(--paper-2);font-size:18px}
+.btn{display:block;width:100%;margin-top:12px;padding:14px;border:3px solid var(--ink);border-radius:10px;background:var(--red);color:#fff;font:11px var(--pix);box-shadow:0 4px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.alt{background:var(--paper-2);color:var(--ink)}
+.btn:disabled{opacity:.5}
+.code{display:block;background:#2c2118;color:#ffd486;border-radius:8px;padding:8px 10px;font:30px/1.1 var(--vt);letter-spacing:.06em;overflow-wrap:anywhere;text-align:center}
+.code.ok{color:#9fe3a8}
+.msg{font-size:14px;margin-top:8px;min-height:1.2em}
+.msg.bad{color:var(--red)}.msg.good{color:var(--ok);font-weight:600}
+.k{color:var(--red)}.st{color:var(--blue)}
+.mask{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;font:16px/1 var(--vt);text-align:center}
+.mask div{background:var(--paper-2);border:1.5px solid var(--ink);border-radius:4px;padding:2px 0;min-width:0}
+.mask b{display:block;font-weight:normal}
+.mask small{display:block;font-size:12px;color:var(--blue)}
+.mask .key{background:#ffd9c9}
+details summary{font:9px var(--pix);cursor:pointer;margin:6px 0}
+table{width:100%;border-collapse:collapse;font:19px/1.1 var(--vt);table-layout:fixed}
+th{font:7px var(--pix);color:#7a5a3a;text-align:center;padding:4px 2px;border-bottom:2px solid var(--ink)}
+td{text-align:center;padding:3px 1px;border-bottom:1px dashed #d9c28f;overflow:hidden}
+td input{width:100%;max-width:2.2em;padding:4px 0;text-align:center;border:2px solid var(--ink);border-radius:6px;background:#fff;font:22px var(--vt);text-transform:uppercase}
+td.calc{font-size:16px;color:#7a5a3a;white-space:nowrap}
+col.n{width:8%}col.c{width:29%}col.x{width:17%}
+.preview{font:24px var(--vt);text-align:center;margin-top:10px;letter-spacing:.05em}
+ol{margin:0;padding-left:22px}
+ol li{padding:2px 0}
+.big{font:12px/1.6 var(--pix);text-align:center;margin:6px 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:middle}
+.dot.on{background:var(--ok)}
+</style>
+</head>
+<body>
+<header><h1>AGULHA<br><small style="font-size:9px">TRANSMISSÃO SECRETA</small></h1><span class="pts" id="pts" hidden></span></header>
+
+<section class="card" id="v-join">
+  <h2>ENTRAR NO JOGO</h2>
+  <p>Um jogador manda uma frase cifrada. Os outros correm para decifrar com a chave que aparece no telão.</p>
+  <form id="f-join"><label for="nome">SEU NOME</label><input type="text" id="nome" maxlength="18" autocomplete="nickname" required>
+  <button class="btn">ENTRAR</button></form>
+  <p class="msg bad" id="m-join"></p>
+</section>
+
+<section class="card" id="v-wait" hidden>
+  <h2>AGUARDANDO O EMISSOR</h2>
+  <p>Ninguém mandou a frase desta rodada ainda. Quer ser o emissor? Escreva uma frase curta (até 16 letras).</p>
+  <form id="f-send"><label for="frase">FRASE SECRETA</label><input type="text" id="frase" maxlength="40" autocomplete="off" required>
+  <button class="btn">CIFRAR E TRANSMITIR</button></form>
+  <p class="msg bad" id="m-send"></p>
+</section>
+
+<section class="card" id="v-sender" hidden>
+  <h2>VOCÊ É O EMISSOR</h2>
+  <p>Sua frase: <b id="my-frase"></b></p>
+  <p>Código que está no telão:</p>
+  <code class="code" id="s-code"></code>
+  <p class="msg" id="s-info"></p>
+</section>
+
+<section class="card" id="v-play" hidden>
+  <h2>CÓDIGO NO AR</h2>
+  <p><span id="p-emissor"></span> transmitiu:</p>
+  <code class="code" id="p-code"></code>
+  <p class="msg">Chave: <b class="k" id="p-key"></b> · a 1ª letra (antes do traço) é a semente <b>s₀</b>.</p>
+  <details open><summary>ALFABETO DISFARÇADO M</summary><div class="mask" id="p-mask"></div><p class="muted" style="font-size:13px;margin-top:6px">Letra do código → número embaixo dela.</p></details>
+</section>
+
+<section class="card" id="v-sheet" hidden>
+  <h2>FOLHA DE CÁLCULO</h2>
+  <p style="font-size:14px">A ruptura já foi desfeita. Para cada linha: <b>x = s − k − sᵢ₋₁ (mod 26)</b>, depois troque o número pela letra normal (A = 0 … Z = 25).</p>
+  <table><colgroup><col class="n"><col><col><col><col class="c"><col class="x"></colgroup><thead><tr><th>#</th><th>s</th><th>k</th><th>sᵢ₋₁</th><th>CONTA</th><th>x</th></tr></thead><tbody id="sheet"></tbody></table>
+  <div class="preview" id="preview"></div>
+  <button class="btn" id="b-try">ENVIAR RESPOSTA</button>
+  <p class="msg" id="m-try"></p>
+</section>
+
+<section class="card" id="v-won" hidden>
+  <p class="big" id="won-title">DECIFRADO!</p>
+  <p style="text-align:center" id="won-info"></p>
+</section>
+
+<section class="card" id="v-reveal" hidden>
+  <h2>MENSAGEM REVELADA</h2>
+  <code class="code ok" id="r-frase"></code>
+  <p class="msg" id="r-info"></p>
+  <p class="muted">Aguarde a próxima rodada.</p>
+</section>
+
+<section class="card" id="v-rank" hidden>
+  <h2>PLACAR</h2>
+  <ol id="rank"></ol>
+</section>
+
+<p class="muted" style="font-size:13px;text-align:center"><span class="dot" id="dot"></span><span id="conn">conectando…</span></p>
+
+<script src="agulha.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const A = window.Agulha;
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+let me = new URLSearchParams(location.hash.slice(1)).get('id') || store.get('agulha-id'), state = null, sheetFor = '', es = null;
+$('nome').value = store.get('agulha-nome') || '';
+
+async function api(name, body) {
+  const r = await fetch('/api/' + name, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: me, ...body }) });
+  const d = await r.json();
+  if (!d.ok) throw new Error(d.erro || 'Erro');
+  return d;
+}
+
+function connect() {
+  es?.close();
+  es = new EventSource('/api/eventos' + (me ? '?id=' + encodeURIComponent(me) : ''));
+  es.onmessage = e => { state = JSON.parse(e.data); paint(); };
+  es.onopen = () => { $('dot').classList.add('on'); $('conn').textContent = 'conectado'; };
+  es.onerror = () => { $('dot').classList.remove('on'); $('conn').textContent = 'reconectando…'; };
+}
+
+const show = (id, on) => { $(id).hidden = !on; };
+function paint() {
+  const s = state, eu = s.eu;
+  if (me && !eu) { me = null; store.set('agulha-id', ''); }  // servidor reiniciou
+  show('v-join', !eu);
+  $('pts').hidden = !eu; if (eu) $('pts').textContent = `${eu.nome} · ${eu.pontos} PTS`;
+  const air = s.fase === 'no-ar';
+  show('v-wait', eu && s.fase === 'espera');
+  show('v-sender', eu && air && eu.emissor);
+  const playing = eu && air && !eu.emissor;
+  show('v-play', playing);
+  show('v-sheet', playing && !eu.acertou);
+  show('v-won', playing && eu.acertou);
+  show('v-reveal', eu && s.fase === 'revelada');
+  show('v-rank', eu && s.ranking.length > 0);
+  $('rank').innerHTML = s.ranking.map(r => `<li>${esc(r.nome)} — ${r.pontos} pts</li>`).join('');
+
+  if (eu?.emissor && air) {
+    $('my-frase').textContent = s.frase; $('s-code').textContent = s.codigo;
+    $('s-info').textContent = s.acertos.length ? `${s.acertos.length} já decifraram: ${s.acertos.map(a => a.nome).join(', ')}` : `${s.tentativas} tentativa(s) até agora.`;
+  }
+  if (playing) {
+    $('p-emissor').textContent = s.emissor; $('p-code').textContent = s.codigo; $('p-key').textContent = s.chave;
+    if (sheetFor !== s.codigo) buildSheet(s.codigo, s.chave);
+    if (eu.acertou) {
+      const pos = eu.posicao;
+      $('won-title').textContent = pos === 1 ? '1º LUGAR!' : `DECIFRADO! ${pos}º`;
+      $('won-info').textContent = `Você leu a mensagem em ${(eu.ms / 1000).toFixed(1)} s. Aguarde a revelação no telão.`;
+    }
+  }
+  if (s.fase === 'revelada') {
+    $('r-frase').textContent = s.frase;
+    $('r-info').textContent = s.acertos.length ? `Primeiro a decifrar: ${s.acertos[0].nome} (${(s.acertos[0].ms / 1000).toFixed(1)} s)` : 'Ninguém decifrou a tempo!';
+  }
+}
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function buildSheet(code, key) {
+  sheetFor = code;
+  const w = A.worksheet(code, key);
+  const keySet = new Set(key);
+  $('p-mask').innerHTML = [...w.mask].map((c, i) => `<div class="${keySet.has(c) ? 'key' : ''}"><b>${c}</b><small>${i}</small></div>`).join('');
+  $('sheet').innerHTML = w.rows.map((r, i) =>
+    `<tr><td>${i + 1}</td><td class="st">${r.s}</td><td class="k">${r.k} ${r.kv}</td><td>${r.prev}${i === 0 ? '<small style="font-size:12px">s₀</small>' : ''}</td>` +
+    `<td class="calc">${r.s}−${r.kv}−${r.prev}</td><td><input maxlength="1" inputmode="text" autocomplete="off" autocapitalize="characters" aria-label="Letra ${i + 1}"></td></tr>`).join('');
+  const inputs = [...$('sheet').querySelectorAll('input')];
+  const update = () => { $('preview').textContent = A.assemble(w.body, inputs.map(x => x.value)); };
+  inputs.forEach((inp, i) => inp.addEventListener('input', () => {
+    inp.value = inp.value.replace(/[^A-Za-z]/g, '').toUpperCase().slice(-1);
+    if (inp.value && inputs[i + 1]) inputs[i + 1].focus();
+    update();
+  }));
+  $('b-try').onclick = async () => {
+    const resposta = $('preview').textContent;
+    if (resposta.includes('_')) { $('m-try').className = 'msg bad'; $('m-try').textContent = 'Preencha todas as letras.'; return; }
+    try {
+      const d = await api('tentar', { resposta });
+      $('m-try').className = 'msg ' + (d.certo ? 'good' : 'bad');
+      $('m-try').textContent = d.certo ? 'Certo!' : 'Ainda não. Confira as contas (lembre do mod 26).';
+      navigator.vibrate?.(d.certo ? [60, 40, 60] : 200);
+    } catch (e) { $('m-try').className = 'msg bad'; $('m-try').textContent = e.message; }
+  };
+  $('m-try').textContent = '';
+  update();
+}
+
+$('f-join').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const nome = $('nome').value.trim();
+    const d = await api('entrar', { nome });
+    me = d.id; store.set('agulha-id', me); store.set('agulha-nome', nome);
+    connect();
+  } catch (err) { $('m-join').textContent = err.message; }
+};
+$('f-send').onsubmit = async e => {
+  e.preventDefault();
+  try { await api('enviar', { frase: $('frase').value }); $('frase').value = ''; $('m-send').textContent = ''; }
+  catch (err) { $('m-send').textContent = err.message; }
+};
+connect();
+</script>
+</body>
+</html>
